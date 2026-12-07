@@ -127,7 +127,7 @@ jobs:
           path: build/bin/RelWithDebInfo/solvespace_x64.exe
 
   build_release_macos:
-    needs: [test_ubuntu, test_windows, test_macos]
+    needs: [test_ubuntu, test_windows]
     name: Build Release macOS
     runs-on: macos-latest
     steps:
