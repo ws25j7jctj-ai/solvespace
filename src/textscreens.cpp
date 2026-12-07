@@ -173,6 +173,8 @@ void TextWindow::ShowListOfGroups() {
         &(TextWindow::ScreenShowListOfStyles),
         &(TextWindow::ScreenShowEditView),
         &(TextWindow::ScreenShowConfiguration));
+    Printf(true,  "  %Fl%Lt%ftext to CAD%E %Fd(describe a part)%E",
+        &(TextWindow::ScreenTextToCad));
 }
 
 
@@ -1320,6 +1322,11 @@ void TextWindow::EditControlDone(std::string s) {
                 }
                 SS.tangentArcRadius = SS.ExprToMm(e);
             }
+            break;
+
+        case Edit::TEXT_TO_CAD_DESCRIPTION:
+        case Edit::TEXT_TO_CAD_API_KEY:
+            TextToCad::EditDone(edit.meaning, s);
             break;
 
         default: {

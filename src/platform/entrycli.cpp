@@ -53,6 +53,11 @@ Commands:
         being triangulated first.
     export-surfaces --output <pattern>
         Exports exact surfaces of solids in the sketch, if any.
+    text-to-cad --output <file.slvs> (--describe "<text>" | --recipe <file.json>)
+                [--save-recipe <file.json>]
+        Makes a new model from a plain-English description of a part, using
+        Claude (needs the ANTHROPIC_API_KEY environment variable, or a key
+        saved from the GUI), or from a part recipe saved earlier.
     regenerate [--chord-tol <tolerance>]
         Reloads all imported files, regenerates the sketch, and saves it.
         Note that, although this is not an export command, it uses absolute
@@ -92,6 +97,64 @@ File formats:
     FormatListFromFileFilters(Platform::SurfaceFileFilters).c_str());
 }
 
+static bool RunTextToCad(const std::vector<std::string> &args) {
+    std::string description, recipeFile, saveRecipe, output;
+    for(size_t argn = 2; argn < args.size(); argn++) {
+        bool hasValue = argn + 1 < args.size();
+        if(hasValue && (args[argn] == "--describe" || args[argn] == "-d")) {
+            description = args[++argn];
+        } else if(hasValue && (args[argn] == "--recipe" || args[argn] == "-r")) {
+            recipeFile = args[++argn];
+        } else if(hasValue && args[argn] == "--save-recipe") {
+            saveRecipe = args[++argn];
+        } else if(hasValue && (args[argn] == "--output" || args[argn] == "-o")) {
+            output = args[++argn];
+        } else {
+            fprintf(stderr, "Unrecognized option '%s'.\n", args[argn].c_str());
+            return false;
+        }
+    }
+    if(output.empty() || (description.empty() == recipeFile.empty())) {
+        fprintf(stderr, "text-to-cad needs --output, and one of --describe or --recipe.\n");
+        return false;
+    }
+
+    std::string recipe, error;
+    if(!recipeFile.empty()) {
+        if(!ReadFile(Platform::Path::From(recipeFile).Expand(/*fromCurrentDirectory=*/true),
+                     &recipe)) {
+            fprintf(stderr, "Cannot read '%s'.\n", recipeFile.c_str());
+            return false;
+        }
+    } else {
+        fprintf(stderr, "Asking Claude...\n");
+        if(!TextToCad::AskClaude(TextToCad::GetApiKey(), description, &recipe, &error)) {
+            fprintf(stderr, "%s\n", error.c_str());
+            return false;
+        }
+        if(!saveRecipe.empty()) {
+            WriteFile(Platform::Path::From(saveRecipe).Expand(/*fromCurrentDirectory=*/true),
+                      recipe);
+        }
+    }
+
+    SS.Init();
+    std::string summary;
+    bool ok = TextToCad::BuildFromRecipe(recipe, &summary, &error);
+    if(!ok) {
+        fprintf(stderr, "Could not build the part: %s\n", error.c_str());
+        return false;
+    }
+    SS.AfterNewFile();
+    Platform::Path out = Platform::Path::From(output).Expand(/*fromCurrentDirectory=*/true);
+    if(!SS.SaveToFile(out)) {
+        fprintf(stderr, "Cannot write '%s'.\n", output.c_str());
+        return false;
+    }
+    fprintf(stderr, "%s\nWritten '%s'.\n", summary.c_str(), output.c_str());
+    return true;
+}
+
 static bool RunCommand(const std::vector<std::string> args) {
     if(args.size() < 2) return false;
 
@@ -100,6 +163,10 @@ static bool RunCommand(const std::vector<std::string> args) {
             ShowUsage(args[0]);
             return true;
         }
+    }
+
+    if(args[1] == "text-to-cad") {
+        return RunTextToCad(args);
     }
 
     std::function<void(const Platform::Path &)> runner;

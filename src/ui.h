@@ -94,6 +94,7 @@ enum class Command : uint32_t {
     EXPORT_SECTION,
     EXPORT_WIREFRAME,
     IMPORT,
+    TEXT_TO_CAD,
     EXIT,
     // View
     ZOOM_IN,
@@ -306,7 +307,8 @@ public:
         STYLE_INFO          = 6,
         PASTE_TRANSFORMED   = 7,
         EDIT_VIEW           = 8,
-        TANGENT_ARC         = 9
+        TANGENT_ARC         = 9,
+        TEXT_TO_CAD         = 10
     };
     typedef struct {
         Screen  screen;
@@ -382,6 +384,9 @@ public:
         VIEW_PROJ_UP          = 703,
         // For tangent arc
         TANGENT_ARC_RADIUS    = 800,
+        // For text to CAD
+        TEXT_TO_CAD_DESCRIPTION = 900,
+        TEXT_TO_CAD_API_KEY     = 901,
         // For helix pitch
         HELIX_PITCH           = 802,
         // For named parameters
@@ -432,6 +437,7 @@ public:
     void ShowPasteTransformed();
     void ShowEditView();
     void ShowTangentArc();
+    void ShowTextToCad();
     // Special screen, based on selection
     void DescribeSelection();
 
@@ -520,6 +526,7 @@ public:
     static void ScreenStepDimGo(int link, uint32_t v);
 
     static void ScreenChangeTangentArc(int link, uint32_t v);
+    static void ScreenTextToCad(int link, uint32_t v);
 
     static void ScreenPasteTransformed(int link, uint32_t v);
 

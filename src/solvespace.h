@@ -886,6 +886,20 @@ public:
 };
 
 void ImportDxf(const Platform::Path &file);
+
+// Text to CAD: turn a plain-English description into a model, using Claude.
+namespace TextToCad {
+    std::string BuildApiRequestBody(const std::string &description);
+    bool ParseApiResponse(const std::string &httpBody, int httpStatus,
+                          std::string *recipeJson, std::string *error);
+    bool AskClaude(const std::string &apiKey, const std::string &description,
+                   std::string *recipeJson, std::string *error);
+    bool BuildFromRecipe(const std::string &recipeJson, std::string *summary,
+                         std::string *error);
+    std::string GetApiKey();
+    void SetApiKey(const std::string &key);
+    void EditDone(TextWindow::Edit meaning, const std::string &s);
+}
 void ImportDwg(const Platform::Path &file);
 bool LinkIDF(const Platform::Path &filename, EntityList *le, SMesh *m, SShell *sh);
 bool LinkStl(const Platform::Path &filename, EntityList *le, SMesh *m, SShell *sh);

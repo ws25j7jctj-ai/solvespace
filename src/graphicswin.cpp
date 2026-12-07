@@ -54,6 +54,7 @@ const MenuEntry Menu[] = {
 { 1, N_("Export Triangle &Mesh..."),    Command::EXPORT_MESH,      0,       KN, mFile  },
 { 1, N_("Export &Surfaces..."),         Command::EXPORT_SURFACES,  0,       KN, mFile  },
 { 1, N_("Im&port..."),                  Command::IMPORT,           0,       KN, mFile  },
+{ 1, N_("&Text to CAD..."),              Command::TEXT_TO_CAD,      0,       KN, mFile  },
 #ifndef __APPLE__
 { 1,  NULL,                             Command::NONE,             0,       KN, NULL   },
 { 1, N_("E&xit"),                       Command::EXIT,             C|'q',   KN, mFile  },

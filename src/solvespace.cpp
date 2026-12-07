@@ -869,6 +869,13 @@ void SolveSpaceUI::MenuFile(Command id) {
             break;
         }
 
+        case Command::TEXT_TO_CAD:
+            SS.GW.ForceTextWindowShown();
+            SS.GW.ClearSelection();
+            SS.TW.GoToScreen(TextWindow::Screen::TEXT_TO_CAD);
+            SS.ScheduleShowTW();
+            break;
+
         case Command::EXIT:
             if(!SS.OkayToStartNewFile()) break;
             SS.Exit();

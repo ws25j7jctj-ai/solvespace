@@ -137,6 +137,7 @@ if(ENABLE_GUI OR ENABLE_CLI)
         group.cpp
         groupmesh.cpp
         importdxf.cpp
+        texttocad.cpp
         importidf.cpp
         importmesh.cpp
         mesh.cpp
