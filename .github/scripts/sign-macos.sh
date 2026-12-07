@@ -27,6 +27,16 @@ app="bin/SolveSpace.app"
 dmg="bin/SolveSpace.dmg"
 bundle_id="com.solvespace.solvespace"
 
+if [ -z "${MACOS_CERTIFICATE_P12}" ]; then
+    # No Apple Developer ID certificate (for example in a fork): make an
+    # unsigned .dmg instead. The .app gets an ad-hoc signature, which Apple
+    # Silicon Macs need to run it at all.
+    codesign -s - -f --deep "${openmp}"
+    codesign -s - -f --deep "${app}"
+    hdiutil create -srcfolder "${app}" "${dmg}"
+    exit 0
+fi
+
 if [ "$CI" = "true" ]; then
     # get the signing certificate (this is the Developer ID:Application: Your Name, exported to a p12 file, then converted to base64, e.g.: cat ~/Desktop/certificate.p12 | base64 | pbcopy)
     echo $MACOS_CERTIFICATE_P12 | base64 --decode > certificate.p12
